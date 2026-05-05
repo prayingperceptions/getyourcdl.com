@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WI CDL CLP Simulator — Roehl Ready</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #0d0f14;
+  --surface: #161920;
+  --surface2: #1e2330;
+  --border: #2a3040;
+  --accent: #f5a623;
+  --accent2: #e8631a;
+  --blue: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --text: #f0f2f7;
+  --text2: #8899aa;
+  --text3: #4a5568;
+  --gk: #3b82f6;
+  --ab: #f5a623;
+  --cv: #22c55e;
+  --wc: #a855f7;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #0d0f14 0%, #161920 50%, #1a1f2e 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 1.25rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.brand {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.brand span { color: var(--text2); font-weight: 400; font-size: 14px; display: block; letter-spacing: 0; text-transform: none; margin-top: 2px; }
+.roehl-badge {
+  background: rgba(245,166,35,0.12);
+  border: 1px solid rgba(245,166,35,0.3);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* TEST SELECTOR */
+.test-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 0;
+}
+.test-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.test-btn:hover { background: #252b3a; }
+.test-btn.active { border-color: var(--accent); background: rgba(245,166,35,0.08); }
+.test-btn.active[data-test="gk"] { border-color: var(--gk); background: rgba(59,130,246,0.08); }
+.test-btn.active[data-test="ab"] { border-color: var(--ab); background: rgba(245,166,35,0.08); }
+.test-btn.active[data-test="cv"] { border-color: var(--cv); background: rgba(34,197,94,0.08); }
+.test-btn .tb-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.test-btn[data-test="gk"] .tb-label { color: var(--gk); }
+.test-btn[data-test="ab"] .tb-label { color: var(--ab); }
+.test-btn[data-test="cv"] .tb-label { color: var(--cv); }
+.test-btn .tb-count { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* DASHBOARD */
+.dashboard {
+  padding: 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.stat .sv { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; color: var(--text); }
+.stat .sl { font-size: 10px; color: var(--text2); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* PROGRESS BAR */
+.progress-wrap {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.prog-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.pbar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.pfill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--gk);
+}
+
+/* DOT TRACKER */
+.dot-wrap { padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border); }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.dot.cur { border-color: var(--accent); transform: scale(1.3); }
+.dot.hit { background: var(--green); border-color: var(--green); }
+.dot.miss { background: var(--red); border-color: var(--red); }
+
+/* QUESTION CARD */
+.q-wrap { padding: 1.25rem; }
+.q-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.q-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+.q-badge.gk { background: rgba(59,130,246,0.15); color: var(--gk); }
+.q-badge.ab { background: rgba(245,166,35,0.15); color: var(--ab); }
+.q-badge.cv { background: rgba(34,197,94,0.15); color: var(--cv); }
+.q-badge.wc { background: rgba(168,85,247,0.15); color: var(--wc); }
+.q-meta { font-size: 11px; color: var(--text3); }
+.q-src { font-size: 11px; color: var(--text3); margin-bottom: 0.75rem; }
+
+/* TIMER */
+.timer-wrap { display: flex; align-items: center; gap: 8px; }
+.timer-ring { width: 48px; height: 48px; }
+
+.q-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+}
+
+/* OPTIONS */
+.options { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+  text-align: left;
+  transition: all 0.15s;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-family: 'Barlow', sans-serif;
+}
+.opt:hover:not(:disabled) {
+  background: var(--surface2);
+  border-color: #3a4560;
+}
+.opt .ol {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text3);
+  flex-shrink: 0;
+  width: 18px;
+}
+.opt.correct {
+  background: rgba(34,197,94,0.1);
+  border-color: var(--green);
+  color: var(--green);
+}
+.opt.correct .ol { color: var(--green); }
+.opt.wrong {
+  background: rgba(239,68,68,0.1);
+  border-color: var(--red);
+  color: var(--red);
+}
+.opt.wrong .ol { color: var(--red); }
+
+/* FEEDBACK */
+.feedback {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 8px;
+  font-size: 13px;
+  color: #93c5fd;
+  line-height: 1.6;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback .fb-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+
+/* RESULT FLASH */
+.result-flash {
+  text-align: center;
+  padding: 8px;
+  border-radius: 6px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
+  margin-top: 10px;
+  display: none;
+}
+.result-flash.show-correct { display: block; background: rgba(34,197,94,0.1); color: var(--green); }
+.result-flash.show-wrong { display: block; background: rgba(239,68,68,0.1); color: var(--red); }
+
+/* NEXT BTN */
+.next-btn {
+  margin-top: 1rem;
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #000;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  display: none;
+  transition: opacity 0.15s;
+}
+.next-btn:hover { opacity: 0.9; }
+.next-btn.show { display: block; }
+
+/* RESULTS SCREEN */
+.results-screen { display: none; padding: 1.25rem; }
+.results-screen.show { display: block; }
+.results-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.results-title.pass { color: var(--green); }
+.results-title.fail { color: var(--red); }
+.results-score {
+  text-align: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+  margin: 0.5rem 0;
+}
+.results-sub { text-align: center; font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+.cat-breakdown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+.cat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-row:last-child { border-bottom: none; }
+.cat-name { font-size: 13px; color: var(--text2); }
+.cat-score { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; }
+.cat-score.pass { color: var(--green); }
+.cat-score.fail { color: var(--red); }
+.miss-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+.miss-list h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 0.75rem;
+}
+.miss-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.miss-item:last-child { border-bottom: none; }
+.miss-item strong { color: var(--text); font-size: 11px; display: block; margin-bottom: 2px; }
+.restart-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #000;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.msg-box {
+  background: rgba(245,166,35,0.05);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 0 1.25rem 1rem;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.msg-box .from {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+/* INSPECTION REFERENCE */
+.insp-ref {
+  margin: 0 1.25rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.insp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  cursor: pointer;
+  background: var(--surface2);
+}
+.insp-header span {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.insp-body { display: none; padding: 1rem; }
+.insp-body.open { display: block; }
+.insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.insp-section h4 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.insp-section li {
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.6;
+  list-style: none;
+  padding: 1px 0;
+}
+.insp-section li::before { content: '☐ '; color: var(--text3); }
+
+@media (min-width: 640px) {
+  .insp-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="brand">WI CDL Simulator<span>CLP Exam Prep — Manual Verified</span></div>
+    <div class="roehl-badge">Roehl Ready</div>
+  </div>
+  <div class="test-nav">
+    <button class="test-btn active" data-test="gk" onclick="selectTest('gk',this)">
+      <div class="tb-label">General Knowledge</div>
+      <div class="tb-count">50 Q · Need 40</div>
+    </button>
+    <button class="test-btn" data-test="ab" onclick="selectTest('ab',this)">
+      <div class="tb-label">Air Brakes</div>
+      <div class="tb-count">25 Q · Need 20</div>
+    </button>
+    <button class="test-btn" data-test="cv" onclick="selectTest('cv',this)">
+      <div class="tb-label">Combo Vehicles</div>
+      <div class="tb-count">20 Q · Need 16</div>
+    </button>
+  </div>
+</div>
+
+<!-- DMV CHECKLIST REMINDER -->
+<div class="msg-box">
+  <div class="from">📋 What to Bring to the WI DMV</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:6px;">
+    <span>✅ Valid WI Driver's License</span>
+    <span>✅ DOT Medical Certificate</span>
+    <span>✅ CLP fee — $30</span>
+    <span>✅ Self-certify: <strong style="color:var(--accent)">Non-Excepted Interstate (Tier 1)</strong></span>
+    <span>✅ Pass GK + Air Brakes + Combo (80% each)</span>
+    <span>✅ Arrive by 3:45 PM (closes 4:45 PM)</span>
+  </div>
+</div>
+
+<!-- INSPECTION REFERENCE (from WisDOT PDF) -->
+<div class="insp-ref">
+  <div class="insp-header" onclick="toggleInsp()">
+    <span>📋 Official WisDOT Inspection Checklist (Oct 2025)</span>
+    <span id="insp-arr" style="color:var(--text3);font-size:16px;">▸</span>
+  </div>
+  <div class="insp-body" id="insp-body">
+    <p style="font-size:11px;color:var(--accent);margin-bottom:10px;">You MAY use this during your skills test. Name, point to, AND explain each item. No extra markings allowed.</p>
+    <div class="insp-grid">
+      <div class="insp-section">
+        <h4>In-Vehicle / Engine Start ⚠️ Auto-fail</h4>
+        <ul>
+          <li>Air/hydraulic brake check*</li>
+          <li>Parking & trailer brake check</li>
+          <li>Service brake check</li>
+          <li>Lighting indicators</li>
+          <li>Emergency equipment</li>
+          <li>Windshield & traffic monitoring devices</li>
+          <li>Wipers & washers</li>
+          <li>Heater & defroster</li>
+          <li>Horn(s)</li>
+        </ul>
+      </div>
+      <div class="insp-section">
+        <h4>Lights & Front / Engine Area</h4>
+        <ul>
+          <li>All external lights</li>
+          <li>Lenses (front)</li>
+          <li>Fluid levels</li>
+          <li>Fluid & air leaks</li>
+          <li>Steering systems</li>
+          <li>Tires (steering axle)</li>
+          <li>Rims & lug nuts</li>
+          <li>Springs/mounts, U-bolts, air bags, shocks</li>
+          <li>Brake lines/hoses & leaks</li>
+          <li>Brake contaminates</li>
+        </ul>
+      </div>
+      <div class="insp-section">
+        <h4>Side & Combination Only</h4>
+        <ul>
+          <li>Lenses & reflectors</li>
+          <li>Traffic monitoring devices</li>
+          <li>Battery</li>
+          <li>Fuel tank / DEF tank</li>
+          <li>Frame(s) & tandem release</li>
+          <li>Air & electric lines & connectors</li>
+          <li>Fifth wheel skid plate</li>
+          <li>Kingpin, apron & gap</li>
+          <li>Locking & safety devices</li>
+          <li>Landing gear & clearance</li>
+          <li>Reflective tape (trailer)</li>
+        </ul>
+      </div>
+      <div class="insp-section">
+        <h4>Rear of Trailer</h4>
+        <ul>
+          <li>Lenses & reflectors</li>
+        </ul>
+        <h4 style="margin-top:8px;">Passenger/Bus Only</h4>
+        <ul>
+          <li>Passenger entry & lift</li>
+          <li>Emergency exits</li>
+          <li>Passenger seating</li>
+          <li>Passenger monitoring devices</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS DASHBOARD -->
+<div class="dashboard">
+  <div class="stat"><div class="sv" id="st-correct">0</div><div class="sl">Correct</div></div>
+  <div class="stat"><div class="sv" id="st-wrong">0</div><div class="sl">Wrong</div></div>
+  <div class="stat"><div class="sv" id="st-pct">—</div><div class="sl">Score</div></div>
+  <div class="stat"><div class="sv" id="st-left">—</div><div class="sl">Left</div></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="prog-labels">
+    <span id="prog-label">General Knowledge</span>
+    <span id="prog-count">0 / 50</span>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+</div>
+
+<!-- DOT TRACKER -->
+<div class="dot-wrap"><div class="dots" id="dots"></div></div>
+
+<!-- QUESTION -->
+<div class="q-wrap" id="q-wrap">
+  <div class="q-header">
+    <div>
+      <span class="q-badge gk" id="q-badge">General Knowledge</span>
+    </div>
+    <div class="timer-wrap">
+      <span class="q-meta" id="q-num">Q 1 / 50</span>
+      <svg class="timer-ring" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="#1e2330" stroke-width="4"/>
+        <circle id="t-arc" cx="24" cy="24" r="20" fill="none" stroke="#f5a623" stroke-width="4"
+          stroke-dasharray="126" stroke-dashoffset="0" stroke-linecap="round"
+          transform="rotate(-90 24 24)"/>
+        <text id="t-txt" x="24" y="29" text-anchor="middle" font-size="12"
+          font-weight="700" fill="#f0f2f7" font-family="Barlow Condensed, sans-serif">30</text>
+      </svg>
+    </div>
+  </div>
+  <div class="q-src" id="q-src">Manual §—</div>
+  <div class="q-text" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="result-flash" id="r-flash"></div>
+  <div class="feedback" id="feedback"><div class="fb-label">Manual Reference</div><div id="fb-text"></div></div>
+  <button class="next-btn" id="next-btn" onclick="nextQ()">Next Question →</button>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div class="results-screen" id="results">
+  <div class="results-title" id="r-title">—</div>
+  <div class="results-score" id="r-score">—</div>
+  <div class="results-sub" id="r-sub">—</div>
+  <div class="cat-breakdown" id="r-breakdown"></div>
+  <div class="miss-list" id="r-misses" style="display:none"></div>
+  <button class="restart-btn" onclick="restart()">Try Again →</button>
+  <button class="restart-btn" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);" onclick="switchTestAfterResult()">Switch Test →</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// QUESTION BANKS
+// ═══════════════════════════════════════════════════════════
+
+const BANKS = {
+
+gk: [
+  // VEHICLE INSPECTION & EQUIPMENT
+  {q:"How many red reflective emergency triangles must be in your vehicle's emergency equipment?",opts:["At least 1","At least 2","At least 3","At least 4"],ans:2,src:"Manual §2.1",exp:"Minimum 3 bidirectional reflective triangles required. Alternatively: 6 fuses, 3 liquid burning flares, or combination equivalent."},
+  {q:"What is the minimum tread depth for front steer axle tires?",opts:["2/32 inch","3/32 inch","4/32 inch","5/32 inch"],ans:2,src:"Manual §2.1",exp:"Front steer tires require at least 4/32-inch tread depth in every major groove. All other tires: 2/32 inch minimum."},
+  {q:"What is the minimum tread depth for all tires other than front tires?",opts:["1/32 inch","2/32 inch","3/32 inch","4/32 inch"],ans:1,src:"Manual §2.1 (p.76)",exp:"All tires except front steer tires require at least 2/32-inch tread in every major groove."},
+  {q:"What should you check wheel bearing seals for?",opts:["Discoloration","Rubbing and burning","Leaks","All of the above"],ans:2,src:"Manual §2.1 (p.39)",exp:"Check wheel bearing seals for leaks. Oil or grease leaking from wheel seals can contaminate brakes and cause wheel-end failure."},
+  {q:"Which of the following is NOT a suspension system defect?",opts:["Broken leaf in a leaf spring","Leaking shock absorber","Missing U-bolt","Damaged tie rod"],ans:3,src:"Manual §2.1 (p.34)",exp:"A damaged tie rod is a STEERING defect, not a suspension defect. Suspension components include leaf springs, U-bolts, shock absorbers, and spring hangers. Tie rods are part of the steering linkage."},
+  {q:"What is the maximum steering wheel play allowed for a power steering vehicle?",opts:["10 degrees","2 inches on a 20-inch wheel","4½ inches on a 20-inch wheel","Any play is acceptable with power steering"],ans:0,src:"Manual §2.1",exp:"Power steering: up to 10 degrees (2 inches on a 20-inch wheel). Manual steering also allows up to 10 degrees but the feel is different to diagnose."},
+  {q:"Wet brakes can cause which of the following?",opts:["Pulling to one side","Lack of braking power","Wheel lockups","All of the above"],ans:3,src:"Manual §2.1 (p.77)",exp:"Wet brakes can cause pulling to one side, lack of braking power, or wheel lockup. After driving through water, gently apply brakes to dry them."},
+  {q:"You should check the battery box for which of the following?",opts:["Battery size","Cracked case, missing caps, corrosion","Battery age","Battery brand"],ans:1,src:"Manual §2.1",exp:"Check battery box for: secure mounting, cracked case, missing caps, excessive corrosion, and that cell caps are present and secured."},
+
+  // STOPPING DISTANCE & SPEED
+  {q:"At 55 mph on dry pavement, what is the total stopping distance for an air brake vehicle?",opts:["About 300 feet","About 400 feet","About 419 feet","Over 450 feet"],ans:3,src:"Manual §5.4",exp:"Air brake vehicles add brake lag (~32 ft) to the 419-foot total. Total at 55 mph = over 450 feet. Brake lag is unique to air brake systems — hydraulic brakes engage instantly."},
+  {q:"What does perception distance refer to?",opts:["Distance traveled while applying brakes","Distance traveled from when you SEE a hazard until your brain recognizes it","Distance between vehicles","Reaction time distance"],ans:1,src:"Manual §2.6.1",exp:"Perception distance is the distance your vehicle travels from when you see a hazard until your brain recognizes it as a danger — approximately 1¾ seconds for an alert driver."},
+  {q:"Total stopping distance is made up of which three components for non-air-brake vehicles?",opts:["Perception + reaction + braking","Brake lag + reaction + braking","Perception + braking + skid","Reaction + brake lag + effective braking"],ans:0,src:"Manual §2.6.1",exp:"Perception + Reaction + Braking = Total stopping distance. Air brake vehicles add a fourth component: brake lag distance (~32 ft at 55 mph)."},
+  {q:"On a wet road, you should reduce your speed by approximately how much?",opts:["One-quarter","One-third","One-half","No reduction needed"],ans:1,src:"Manual §2.6",exp:"Reduce speed by about one-third on wet roads (e.g., 55 mph → ~35 mph). On packed snow: reduce by half or more. On ice: reduce to a crawl."},
+  {q:"What is the correct technique when your vehicle begins to hydroplane?",opts:["Brake firmly to scrub speed","Accelerate to power through","Release the accelerator gently — do not brake hard","Steer toward the shoulder immediately"],ans:2,src:"Manual §2.6",exp:"Hydroplaning means tires have lost contact and ride on a water film. Release the accelerator gently. Avoid hard braking or sharp steering — the tires need to slow naturally and regain road contact."},
+
+  // FOLLOWING DISTANCE & SPACE MANAGEMENT
+  {q:"You are driving a 40-foot truck at 30 mph. What is the minimum following distance?",opts:["3 seconds","4 seconds","5 seconds","6 seconds"],ans:1,src:"Manual §2.6.4",exp:"Under 40 mph: 1 second per 10 feet of vehicle length. 40-foot truck = 4 seconds minimum. Over 40 mph: add 1 more second."},
+  {q:"You are driving a 60-foot truck at 55 mph. Minimum following distance?",opts:["5 seconds","6 seconds","7 seconds","8 seconds"],ans:2,src:"Manual §2.6.4",exp:"Over 40 mph: 1 second per 10 feet + 1 extra second. 60-foot truck = 6 + 1 = 7 seconds minimum."},
+  {q:"What is recommended when someone is following you too closely?",opts:["Flash brake lights","Speed up","Increase your following distance","All of the above"],ans:2,src:"Manual §2.6 (p.55)",exp:"Increase your following distance. This creates a larger buffer, discourages tailgating, and gives you and the driver behind more time to react to hazards."},
+  {q:"When should you use your high beam headlights?",opts:["At all times on highways","When no oncoming vehicles are within 500 feet and you are not following within 500 feet","Only in fog","Whenever visibility is reduced"],ans:1,src:"Manual §2.7",exp:"Use high beams when no oncoming vehicles are within 500 feet AND you are not following another vehicle within 500 feet. Switch to low beams when oncoming headlights appear."},
+
+  // EMERGENCY EQUIPMENT & TRIANGLES
+  {q:"Emergency warning devices must be placed within how many minutes of stopping?",opts:["5 minutes","10 minutes","15 minutes","20 minutes"],ans:1,src:"Manual §2.5",exp:"Place emergency warning devices (triangles, flares, etc.) within 10 minutes of stopping on a road or shoulder."},
+  {q:"You stop on a two-lane undivided highway. Where do the three triangles go?",opts:["10, 100, 200 ft all behind","10 ft and 100 ft behind, 100 ft ahead","50, 100, 200 ft all behind","100 ft behind, 100 ft ahead, 200 ft ahead"],ans:1,src:"Manual §2.5",exp:"Two-lane/undivided road: within 10 feet of front or rear corners, 100 feet behind, and 100 feet ahead of the vehicle."},
+  {q:"You stop on a one-way or divided highway. Where do the three triangles go?",opts:["10 ft ahead, 100 ft ahead, 200 ft ahead","10 ft, 100 ft, 200 ft — all toward approaching traffic (same side)","100 ft and 200 ft behind, 100 ft ahead","Evenly spaced 100 ft apart"],ans:1,src:"Manual §2.5",exp:"One-way or divided highway: all three on the same side toward approaching traffic at 10 feet, 100 feet, and 200 feet."},
+  {q:"Your truck breaks down near a hill or curve that blocks the view. Where does the farthest triangle go?",opts:["200 ft back","300 ft back","400 ft back","500 ft back"],ans:3,src:"Manual §2.5",exp:"When a hill, curve, or obstruction blocks the view, move the farthest triangle back to 500 feet so approaching drivers see the warning before the hazard."},
+
+  // CARGO
+  {q:"When transporting cargo, you must inspect securement within the first how many miles?",opts:["25 miles","50 miles","75 miles","100 miles"],ans:1,src:"Manual §3.1 (p.42)",exp:"Inspect cargo securement within the first 50 miles. After that: every 150 miles or 3 hours (whichever comes first), and after every break."},
+  {q:"After the first 50-mile cargo check, how often must you re-inspect?",opts:["Every 100 mi or 2 hrs","Every 150 mi or 3 hrs — whichever comes first — and after every break","Every 200 mi or 4 hrs","Every 50 mi for the entire trip"],ans:1,src:"Manual §3.1",exp:"Every 150 miles or every 3 hours, whichever comes first, plus after every break you take from driving."},
+  {q:"What are the three things drivers are responsible for related to cargo?",opts:["Loading, recognizing imbalanced weight, delivering","Weighing, securing, and delivering","Inspecting cargo, recognizing overloads or poorly balanced weight, and ensuring proper securement","Inspecting, securing, and hauling"],ans:2,src:"Manual §3.1 (p.98)",exp:"Exact manual language: drivers are responsible for (1) inspecting the cargo, (2) recognizing overloads and improperly balanced weight, and (3) ensuring cargo is properly secured. Loading is the shipper's responsibility."},
+  {q:"What is the minimum number of tiedowns required regardless of cargo size?",opts:["One","Two","Three","One per 10 feet of cargo"],ans:1,src:"Manual §3.3.2",exp:"No matter how small the cargo, always use at least two tiedowns. Additionally, at least one tiedown per 10 feet of cargo length."},
+  {q:"Before transporting a sealed load, what is most important to check?",opts:["That the seal is secure","That the seal is authentic","That the placard numbers match","That the load is properly secured"],ans:3,src:"Manual §3.1 (p.101)",exp:"Even with sealed loads, the driver must verify that the load is properly secured. You cannot inspect the contents, but securement of the container/load itself is your responsibility."},
+  {q:"What does liquid surge in a tanker do during braking?",opts:["Helps stabilize the vehicle","Moves forward and can push the vehicle through stops","Moves to the rear and helps braking","Has no effect on stopping distance"],ans:1,src:"Manual §3.2",exp:"In tankers, liquid surges forward when you brake — increasing stopping distance and potentially pushing the vehicle through the stop. Drive smoothly and allow extra following distance."},
+
+  // HAZARDS & CONDITIONS
+  {q:"Black ice is most common near which of the following?",opts:["Open highways in direct sunlight","Bridges, overpasses, and shaded areas","Downhill grades","Toll booths"],ans:1,src:"Manual §2.6",exp:"Bridges and overpasses cool faster than road surfaces. Black ice is a thin, nearly invisible layer on roads that look merely wet. It is most dangerous near bridges, overpasses, and shaded spots."},
+  {q:"When should you turn off engine retarders / jake brakes?",opts:["On all downgrades","On wet, icy, or slippery surfaces","When the load is empty","Retarders should never be turned off"],ans:1,src:"Manual §2.3.4",exp:"Engine brakes and speed retarders can cause drive wheel skids on slippery surfaces. Turn them off on wet, icy, or slippery roads."},
+  {q:"Why make emergency plans when you see a hazard ahead?",opts:["To communicate the risk to other drivers","To avoid doing something suddenly","To have more time to act before it becomes an emergency","Both B and C"],ans:3,src:"Manual §2.6 (p.65)",exp:"Making a plan in advance means you avoid sudden, jerky reactions AND you have more time to act. Sudden steering or braking at highway speed can cause rollovers or jackknifes."},
+
+  // RAILROAD CROSSINGS
+  {q:"Which vehicles MUST always stop at railroad crossings?",opts:["Any truck over 26,000 lbs","Buses carrying passengers and placarded hazmat vehicles","All CDL vehicles regardless of load","Only school buses"],ans:1,src:"Manual §2.6",exp:"Buses carrying passengers and vehicles carrying placarded hazardous materials (including vehicles carrying chlorine) must always stop at railroad crossings — even if signals are not active."},
+  {q:"Where must you stop before a railroad crossing?",opts:["At the stop line only","5 to 10 feet before the nearest rail","15 to 50 feet before the nearest rail","100 feet before the crossing"],ans:2,src:"Manual §2.6",exp:"Stop between 15 and 50 feet before the nearest rail. This ensures your vehicle clears the tracks if a train is coming while leaving room to see around obstructions."},
+  {q:"What must you NOT do while crossing railroad tracks?",opts:["Slow down","Change gears","Open windows to listen","Activate four-way flashers"],ans:1,src:"Manual §2.6",exp:"Never change gears while crossing railroad tracks. If you stall in a lower gear during the crossing, you could be trapped. Cross smoothly in one gear."},
+
+  // DRIVING SAFELY
+  {q:"When backing your vehicle, what is the most important reason to use a helper?",opts:["To direct traffic away from you","To see blind spots you cannot","To watch for steering errors","To prevent distractions"],ans:1,src:"Manual §2.3 (p.44)",exp:"Helpers can see blind spots the driver cannot — especially behind the vehicle. Always communicate with your helper before and during backing. If you lose sight of the helper, stop."},
+  {q:"What is the primary cause of most skids?",opts:["Defective brakes","Driving too fast for conditions","Improper tire inflation","Cargo imbalance"],ans:1,src:"Manual §2.6.6",exp:"Skids are almost always caused by driving too fast for conditions. Over-braking, over-steering, or over-acceleration on slippery surfaces are the immediate triggers — but speed is the root cause."},
+  {q:"When is it important to downshift an automatic transmission vehicle?",opts:["Never — automatics shift themselves","Going up a steep hill","Before entering a curve","Going down a long grade"],ans:3,src:"Manual §2.3 (p.46)",exp:"Going down long grades: manually downshift automatic transmissions to use engine braking. Relying only on the service brakes on a long downgrade causes brake fade and overheating."},
+  {q:"What is the danger of driving too fast for conditions?",opts:["Only affects fuel economy","Increases stopping distance and risk of skid or rollover","Only matters in rain","Only dangerous for inexperienced drivers"],ans:1,src:"Manual §2.6",exp:"Driving too fast for conditions increases stopping distance, makes skids more likely, and dramatically increases rollover risk — especially in curves with high-profile loads."},
+
+  // ALCOHOL & HEALTH
+  {q:"How long must you wait after consuming alcohol before driving a CMV?",opts:["1 hour per drink","2 hours","4 hours","8 hours"],ans:2,src:"Manual §2.22",exp:"FMCSA rule: do not drive a CMV within 4 hours of consuming any alcohol. This is a minimum — your BAC may still be above 0.04% after 4 hours depending on amount consumed and body weight."},
+  {q:"For how long will a driver lose CDL privileges for a 1st offense OWI in a non-commercial vehicle?",opts:["CDL not affected","1 year minimum","2 year minimum","3 year minimum"],ans:1,src:"Manual §1 (p.23)",exp:"First offense OWI — even in a personal vehicle — results in a minimum 1-year CDL disqualification in Wisconsin. If carrying hazardous materials at the time: 3 years."},
+  {q:"For how long will a driver lose CDL privileges for a 2nd offense OWI?",opts:["2 years","3 years","4 years","Life"],ans:3,src:"Manual §1 (p.23)",exp:"A second OWI offense results in lifetime CDL disqualification. Wisconsin and federal law treat this as a permanent disqualification."},
+  {q:"What is the CDL BAC limit while operating a CMV?",opts:["0.08%","0.06%","0.04%","0.02%"],ans:2,src:"Manual §2.22",exp:"0.04% BAC — half the standard 0.08% civilian limit. If your BAC is 0.04% or more while driving a CMV, you are placed out of service and face disqualification."},
+
+  // NIGHT DRIVING & VISIBILITY
+  {q:"Low beam headlights allow you to see approximately how far ahead?",opts:["100 feet","150 feet","250 feet","400 feet"],ans:2,src:"Manual §2.7",exp:"Low beam headlights illuminate approximately 250 feet. Never drive faster than allows you to stop within your sight distance — 'overdriving your headlights.'"},
+  {q:"What is overdriving your headlights?",opts:["Using high beams in town","Driving faster than you could stop within the distance you can see","Using headlights during the day","Having headlights that are too bright"],ans:1,src:"Manual §2.7",exp:"Overdriving headlights means driving at a speed where you cannot stop within the distance illuminated by your headlights. At highway speed with low beams, this is a serious risk."},
+
+  // FIRES
+  {q:"What type of extinguisher should you use on a tire fire?",opts:["Water","CO2","Dry chemical","Any of the above"],ans:2,src:"Manual §2.5",exp:"Do NOT use water on a tire fire. Use a dry chemical extinguisher. Also: do not let air out of a hot tire — when it cools, the pressure will be too low."},
+  {q:"If cargo in a van/box trailer catches fire, what should you NOT do?",opts:["Pull off the road","Call 911","Open the trailer doors","Stop in a safe area away from buildings"],ans:2,src:"Manual §2.5",exp:"Do NOT open trailer doors if cargo fire is suspected — opening doors provides oxygen and can cause the fire to explode outward. Call 911 and let firefighters handle the trailer."},
+
+  // HAZMAT BASICS
+  {q:"Where must hazmat shipping papers be kept while driving?",opts:["Glove compartment","In door pouch, or within reach in clear view while driving","Taped to dashboard","Under the seat"],ans:1,src:"Manual §2.23",exp:"Shipping papers must be in a pouch on the driver's door, OR in clear view within reach while driving. When out of the vehicle: on the driver's seat."},
+  {q:"A placarded hazmat vehicle must have how many placards?",opts:["One — on the rear only","Two — front and rear","Three — front, rear, left side","Four — front, rear, and both sides"],ans:3,src:"Manual §2.23",exp:"Placarded vehicles must display four identical placards: front, rear, and both sides of the vehicle."},
+
+  // FATIGUE
+  {q:"You begin to feel drowsy while driving. What should you do?",opts:["Open a window and drink coffee","Turn up the radio","Stop and rest — only sleep cures fatigue","Speed up to reach your destination faster"],ans:2,src:"Manual §2.6",exp:"The manual is clear: coffee, fresh air, and loud music are temporary. Only sleep cures fatigue. If drowsy, stop driving and rest."},
+  {q:"What is 'micro-sleep'?",opts:["A light nap in the sleeper berth","Falling asleep for 4–5 seconds without realizing it","Sleep at rest stops","Dozing at red lights"],ans:1,src:"Manual §2.6",exp:"Micro-sleep is 4–5 seconds of unconsciousness the driver doesn't notice. At 55 mph, the vehicle travels over 100 feet uncontrolled. It is extremely dangerous."},
+
+  // ADDITIONAL GK
+  {q:"Over-length, over-width, or overweight loads require what?",opts:["Only a CDL","Special transit permits","Extra insurance only","A hazmat placard"],ans:1,src:"Manual §3.2",exp:"Special transit permits are required. Driving is usually limited to certain times, and special equipment may be necessary (wide load signs, flags, flashing lights, etc.)."},
+  {q:"You should NOT smoke within how many feet of a vehicle if flammable materials are nearby?",opts:["5 feet","10 feet","25 feet","50 feet"],ans:2,src:"Manual §2.5",exp:"Do not smoke within 25 feet of a vehicle carrying flammable materials, or when loading/unloading flammable materials."},
+  {q:"When is it safe to leave your vehicle unattended with the engine running?",opts:["Never — always turn off engine when unattended","Only when parked in a designated area","Only when cargo needs climate control","Only when stopped briefly for under 10 minutes"],ans:0,src:"Manual §2.3",exp:"Never leave your vehicle unattended with the engine running. Secure the vehicle before exiting — apply parking brake, turn off engine, remove key."},
+],
+
+ab: [
+  {q:"At what pressure must the low air warning activate?",opts:["At or before 80 psi","At or before 70 psi","Before pressure drops below 60 psi","At exactly 45 psi"],ans:2,src:"Manual §5.1.11",exp:"The low air warning (light and/or buzzer) must activate BEFORE air pressure drops below 60 psi. This gives you time to stop before spring brakes apply automatically at 20–45 psi."},
+  {q:"Between what pressure range do spring brakes automatically apply?",opts:["40–60 psi","30–50 psi","20–45 psi","10–25 psi"],ans:2,src:"Manual §5.1.14",exp:"Spring brakes apply in the 20–45 psi range — typically 20–30 psi. Don't wait — when the 60-psi warning activates, stop immediately."},
+  {q:"The safety relief valve is set to open at what pressure?",opts:["100 psi","125 psi","135 psi","150 psi"],ans:3,src:"Manual §5.1.6",exp:"150 psi. Protects the air tank from overpressure if the governor fails. If it's releasing air during normal operation, something is wrong — get it fixed."},
+  {q:"Where does the governor cut out (stop building air pressure)?",opts:["90–100 psi","100–110 psi","110–115 psi","About 125 psi"],ans:3,src:"Manual §5.1.2",exp:"The governor cuts out at approximately 125 psi and cuts back in at approximately 100 psi."},
+  {q:"At what pressure does the governor cut back in?",opts:["75–80 psi","90–95 psi","About 100 psi","110–115 psi"],ans:2,src:"Manual §5.1.2",exp:"The governor cuts back in at approximately 100 psi, allowing the compressor to resume building pressure."},
+  {q:"In a dual air system, pressure should build from 85 to 100 psi within how long?",opts:["Within 3 minutes","Within 2 minutes","Within 1 minute","Within 45 seconds"],ans:3,src:"Manual §5.2",exp:"Dual air systems at operating RPM should build from 85 to 100 psi within 45 seconds. The older 3-minute spec (50–90 psi) applies to pre-1975 vehicles at idle."},
+  {q:"What is brake lag distance at 55 mph?",opts:["About 15 ft","About 22 ft","About 32 ft","About 61 ft"],ans:2,src:"Manual §5.4",exp:"Air brake lag at 55 mph adds approximately 32 feet. This is the distance traveled during the delay between pressing the pedal and the brakes engaging — unique to air brake systems."},
+  {q:"Total stopping distance for an air brake vehicle at 55 mph on dry pavement is:",opts:["About 300 ft","About 400 ft","About 419 ft","Over 450 ft"],ans:3,src:"Manual §5.4",exp:"Over 450 feet total: perception (~142 ft) + reaction (~61 ft) + brake lag (~32 ft) + effective braking = over 450 ft at 55 mph on dry pavement."},
+  {q:"Applied brake leak test — max loss for a combination vehicle per minute?",opts:["2 psi","3 psi","4 psi","5 psi"],ans:2,src:"Manual §5.2",exp:"Applied brake leak test: no more than 4 psi/min for combination vehicles. Single vehicles: 3 psi/min. The static (released) test: 3 psi combo, 2 psi single."},
+  {q:"Applied brake leak test — max loss for a SINGLE vehicle per minute?",opts:["1 psi","2 psi","3 psi","4 psi"],ans:2,src:"Manual §5.2",exp:"Single vehicle applied brake test: no more than 3 psi per minute. This is one psi less than the combination vehicle allowance."},
+  {q:"Static (brakes released) leak test — max loss for a combination vehicle per minute?",opts:["2 psi","3 psi","4 psi","5 psi"],ans:1,src:"Manual §5.2",exp:"Static (released) leak test: combination vehicle must not lose more than 3 psi per minute. Single vehicle: no more than 2 psi per minute."},
+  {q:"What is the correct braking technique going down a long steep grade?",opts:["Hold steady brake pressure the entire way","Apply brakes to reduce speed to 35 mph, release, repeat","Use only the hand valve","Pump brakes rapidly and continuously"],ans:1,src:"Manual §5.4.6",exp:"Apply brakes just hard enough to feel a definite slowdown to 35 mph, then release. Repeat as needed. Brakes supplement engine braking — they are NOT the primary speed control on long downgrades."},
+  {q:"What is brake fade caused by?",opts:["Cold temperatures","Overheated drums from excessive use","Low air pressure","Worn brake shoes"],ans:1,src:"Manual §5.4",exp:"Brake fade is caused by overheated brake drums from excessive use (usually going downhill). Overheated brakes lose effectiveness. Use engine braking as the primary control going downhill."},
+  {q:"What should you do when the low air warning activates while driving?",opts:["Reduce speed by one-third and continue","Keep driving to the nearest truck stop","Stop safely and immediately — do not wait for spring brakes to apply","Fan the brakes to rebuild pressure"],ans:2,src:"Manual §5.4",exp:"Stop and safely park as soon as possible. Do not wait for spring brakes to apply automatically — a loaded vehicle on a slippery road may not stop safely when spring brakes suddenly engage."},
+  {q:"The front brake limiting valve (older vehicles) should always be set to:",opts:["Slippery in wet conditions","Normal at all times","Emergency in all conditions","Automatic — it adjusts itself"],ans:1,src:"Manual §5.1.10",exp:"ALWAYS leave on Normal. The Slippery setting reduces front braking power — which actually increases stopping distance. Despite its name, it makes stopping WORSE and should never be used."},
+  {q:"What is the function of the S-cam?",opts:["Controls air flow to the tanks","Rotates and pushes brake shoes outward against the drum","Adjusts air pressure for different loads","Opens the tractor protection valve"],ans:1,src:"Manual §5.1.9",exp:"S-cam drum brakes: when air pressure pushes the brake chamber rod, it rotates the S-shaped cam which forces brake shoes outward against the drum. Most common type in commercial vehicles."},
+  {q:"The dual air brake system has two separate systems for what purpose?",opts:["One for front axle, one for rear axle only","So if one system fails, the other can still stop the vehicle","To allow faster pressure build-up","To supply both tractor and trailer independently"],ans:1,src:"Manual §5.1.15",exp:"The dual air brake system provides a backup — if one system fails, the other can still stop the vehicle. Monitor BOTH gauges during pre-trip and while driving."},
+  {q:"Air tank drain valves should be operated how often?",opts:["Once a week","Once a month","At the end of each day of driving","Only when checked by a mechanic"],ans:2,src:"Manual §5.1.5",exp:"Drain air tanks at the end of each day of driving. This removes water and oil that has accumulated. Failure to drain allows corrosion and contaminates brake components."},
+  {q:"What is the parking brake (spring brake) knob color and shape?",opts:["Red, round","Blue, square","Yellow, diamond","Green, triangle"],ans:2,src:"Manual §5.1.14",exp:"The parking/spring brake control is a yellow, diamond-shaped knob. Pull out to apply, push in to release. The trailer supply valve is red and octagonal."},
+  {q:"What does the tractor protection valve do?",opts:["Prevents trailer from rolling when uncoupled","Closes automatically if trailer air pressure drops — protecting tractor air supply","Limits pressure to trailer service brakes","Applies trailer spring brakes when parking brake is pulled"],ans:1,src:"Manual §5.5",exp:"The tractor protection valve automatically closes if trailer air line pressure drops. This protects the tractor's air supply from draining through a trailer air leak, keeping tractor brakes functional."},
+  {q:"If your safety relief valve is releasing air, what does this indicate?",opts:["Normal operation during every trip","Air pressure has dropped too low","Something is wrong — have a mechanic fix it","The governor needs adjustment"],ans:2,src:"Manual §5.1.6",exp:"The safety relief valve should NEVER be releasing air during normal operation. It only opens at 150 psi as a last resort protection. If it's releasing, something in the system is malfunctioning."},
+  {q:"What is the wig-wag low air warning device?",opts:["An electronic buzzer","A mechanical arm that drops into driver's view when pressure drops below 60 psi","A pressure gauge light","A horn that sounds continuously"],ans:1,src:"Manual §5.1.11",exp:"A wig-wag is a mechanical arm that automatically drops into the driver's field of view when air pressure drops below 60 psi. Manual wig-wags stay down until pressure exceeds 60 psi and you reset them."},
+  {q:"What must you do before driving if air pressure is below 100 psi?",opts:["Drive carefully at reduced speed","Do not drive — wait for pressure to build to at least 100 psi","Apply spring brakes and drive slowly","Use only engine braking"],ans:1,src:"Manual §5.2",exp:"Do not drive until both primary and secondary air gauges read at least 100 psi. Driving with insufficient air pressure is dangerous — spring brakes may apply unexpectedly."},
+  {q:"When performing a static leak test, what is the maximum pressure loss per minute for a combination vehicle with brakes RELEASED?",opts:["2 psi","3 psi","4 psi","5 psi"],ans:1,src:"Manual §5.2",exp:"Static test (brakes released): combination vehicle — no more than 3 psi per minute loss. Single vehicle: no more than 2 psi per minute. If more, there is a leak in the system."},
+  {q:"Modulating control valves allow drivers to do what?",opts:["Increase air pressure rapidly","Apply spring brakes gradually during an emergency","Reduce pressure to the trailer only","Override the governor cut-out pressure"],ans:1,src:"Manual §5.1.14",exp:"The modulating control valve (if equipped) allows gradual spring brake application in an emergency — giving the driver more control than the sudden all-or-nothing application of pulling the parking brake knob."},
+],
+
+cv: [
+  {q:"More than half of truck driver deaths in crashes result from?",opts:["Head-on collisions","Rear-end crashes","Truck rollovers","Jackknife crashes"],ans:2,src:"Manual §6.1.1",exp:"The WI CDL manual states: 'More than half of truck driver deaths in crashes are the result of truck rollovers.' Always slow BEFORE curves — never in them."},
+  {q:"After coupling, how much space should there be between the upper and lower fifth wheel?",opts:["About 1/4 inch","About 1/2 inch","No space — none at all","About 1 inch for articulation"],ans:2,src:"Manual §6.4",exp:"There should be NO gap between the upper and lower fifth wheel after coupling. Any gap means the kingpin did not seat properly. Do not drive — re-couple."},
+  {q:"You perform the tug test and the trailer moves. What does this mean?",opts:["Normal — confirms the connection is live","The fifth wheel did not lock — do not drive","More air pressure needed to hold the lock","Landing gear must be lowered first"],ans:1,src:"Manual §6.4",exp:"If the trailer moves during the tug test, the fifth wheel jaws did NOT lock around the kingpin. Stop immediately. Inspect and re-couple before driving."},
+  {q:"What color is the emergency (supply) air line glad hand?",opts:["Blue","Yellow","Green","Red"],ans:3,src:"Manual §6.2.5",exp:"Emergency/supply lines are coded RED. Service lines are BLUE. Never cross-connect them — connecting service air to the emergency port can release trailer spring brakes."},
+  {q:"What does cross-connecting the glad hands do?",opts:["Has no effect if pressures are equal","Supplies air to emergency line — releasing trailer spring brakes","Applies both tractor and trailer brakes simultaneously","Reduces pressure in both systems"],ans:1,src:"Manual §6.2.5",exp:"Cross-connecting sends service air into the emergency line, which is the supply line for trailer spring brakes. This releases the spring brakes and eliminates the backup stopping system."},
+  {q:"What is the trailer air supply valve, and what does its color/shape indicate?",opts:["Blue hexagonal knob — applies trailer service brakes","Yellow diamond knob — applies parking brakes","Red octagonal knob — supplies air to trailer; pull out applies emergency brakes","Green round knob — releases all trailer brakes"],ans:2,src:"Manual §5.1",exp:"The trailer air supply valve is RED and OCTAGONAL. Push in to supply air to the trailer (releasing emergency brakes). Pull out to shut off air to trailer (applies trailer emergency/spring brakes)."},
+  {q:"What is 'rearward amplification' in combination vehicles?",opts:["Front axle tendency to lock under braking","Crack-the-whip effect — sudden movements amplify toward the rear","Cargo surge during braking","Off-tracking of rear wheels in turns"],ans:1,src:"Manual §6.1",exp:"Rearward amplification: in a quick lane change, movement amplifies toward the rear — the last trailer swings much farther than the tractor moved. Longer rigs (B-trains, triples) have the most. Always use gradual, smooth steering."},
+  {q:"Your trailer begins to sway (fishtail). What is the correct response?",opts:["Apply foot brake firmly to shift weight forward","Use hand valve to apply trailer brakes only","Gradually reduce speed by releasing the accelerator — do NOT brake","Counter-steer sharply"],ans:2,src:"Manual §6.1",exp:"Do NOT brake during trailer sway. Braking transfers weight forward and worsens sway. Release the accelerator gradually. Braking — especially with the hand valve — can trigger a jackknife."},
+  {q:"What causes a trailer jackknife, and how is it first detected?",opts:["Drive wheels lock and tractor spins — felt in steering","Trailer wheels lock and swing out — earliest sign is seeing it in mirrors","Fifth wheel disconnects — heard as a bang","Landing gear drops — sparks seen in mirrors"],ans:1,src:"Manual §6.1.4",exp:"Trailer jackknife: trailer wheels lock and slide, causing the trailer to swing forward like a folding knife. The manual states the earliest sign is seeing the trailer start to skid in your mirrors. Check mirrors whenever braking hard."},
+  {q:"When coupling doubles, which trailer goes immediately behind the tractor?",opts:["The lightest trailer","The shortest trailer","The heaviest trailer","Either — placement does not matter"],ans:2,src:"Manual §7",exp:"Always couple the heaviest trailer immediately behind the tractor. The lightest trailer goes to the rear. Placing heavy cargo at the rear dramatically increases rearward amplification and rollover risk."},
+  {q:"What is GOAL and when must it be used?",opts:["Get On Another Lane — used when passing","Get Out And Look — every time before backing","Go Over All Lights — part of pre-trip","Get Off At Locations — navigation rule"],ans:1,src:"Manual §6.4",exp:"GOAL = Get Out And Look. Walk around the vehicle before every backing maneuver — no exceptions. Check clearances, obstacles, and people. Examiners fail skills test candidates for skipping this."},
+  {q:"What is off-tracking?",opts:["When ABS activates during braking","Rear wheels follow a shorter inner path than front wheels in turns","Trailer swinging sideways","The delay between steering input and tractor response"],ans:1,src:"Manual §6.1",exp:"Off-tracking occurs because rear wheels follow a different (shorter/inner) path than front wheels in turns. Swing wide on right turns so rear wheels clear the curb. Worse at slower speeds and with longer vehicles."},
+  {q:"What is the hand valve (trolley valve) used for?",opts:["Applying all trailer brakes for normal stops","Only for testing trailer brakes in pre-trip — never for normal stops","Controlling trailer air pressure","Releasing the fifth wheel locking mechanism"],ans:1,src:"Manual §6.2",exp:"The hand valve applies ONLY trailer brakes. Use it only for testing in pre-trip or to hold the trailer on a grade. NEVER use for normal stops — applying only trailer brakes while moving is a primary jackknife cause."},
+  {q:"What is the tractor protection valve?",opts:["Prevents trailer from rolling when uncoupled","Automatically closes to protect tractor air supply if trailer loses pressure","Limits pressure to trailer service brakes during hard stops","Engages spring brakes when the red knob is pulled"],ans:1,src:"Manual §5.5",exp:"The tractor protection valve automatically closes if trailer air supply line loses pressure. This keeps the tractor braking system intact even if the trailer has a major air leak or breaks away."},
+  {q:"During pre-trip of a combination vehicle, what must you inspect on the fifth wheel?",opts:["Only check that it is greased","Check for damage, missing parts, mounting bolt security, and that locking jaws are open with release handle in engaged position","Only check the kingpin engagement","Only confirm the fifth wheel plate is clean"],ans:1,src:"Manual §6.4 + WisDOT Checklist Oct 2025",exp:"Inspect: damaged/missing parts, cracks in mounting, secure mounting bolts, greased plate or Teflon plate present, locking jaws open, release handle in engaged position. Then confirm NO gap after coupling."},
+  {q:"When uncoupling a combination vehicle, what must you do BEFORE disconnecting air hoses?",opts:["Disconnect electrical cord first","Lower the landing gear until trailer weight is fully supported","Release the fifth wheel","Remove wheel chocks"],ans:1,src:"Manual §6.4",exp:"Lower landing gear until trailer weight is fully supported BEFORE disconnecting anything. If you disconnect air lines first, trailer spring brakes can release and the trailer can move or collapse."},
+  {q:"After uncoupling, why must you use wheel chocks on the trailer?",opts:["To prevent rats from entering the trailer","Landing gear alone is not sufficient to prevent rolling — especially on inclines","To meet DOT placard requirements","Required only for hazmat trailers"],ans:1,src:"Manual §6.4",exp:"Landing gear does NOT prevent trailer rolling. Chock the wheels to prevent the trailer from rolling away — especially if the ground is not perfectly level."},
+  {q:"Which of the following combinations has the MOST rearward amplification?",opts:["Single 53-foot trailer","Double 28-foot trailers","B-train or triples","Flatbed with oversized load"],ans:2,src:"Manual §6.1",exp:"Longer combinations — B-trains and triples — have the greatest rearward amplification. Even a small steering input at the tractor becomes a large, dangerous swing at the rearmost trailer."},
+  {q:"On a combination vehicle, what does 'landing gear' refer to?",opts:["The brake system for the trailer","Retractable legs that support the trailer when uncoupled","The fifth wheel plate","Trailer mudflaps and ICC bumper"],ans:1,src:"Manual §6.2",exp:"Landing gear is the set of retractable legs on the front underside of the trailer. They are lowered during uncoupling to support the trailer. Must be fully raised before driving — partially raised gear can catch on road surfaces."},
+  {q:"What is the purpose of safety chains on a converter dolly?",opts:["They are decorative only","They hold the dolly to the first trailer if the coupler becomes disconnected","They prevent tire blowouts","They are electrical grounding cables"],ans:1,src:"Manual §7",exp:"Safety chains on a converter dolly must be crossed under the tongue of the dolly. They hold the dolly to the first trailer if the dolly coupling becomes disconnected — preventing runaway."},
+]
+};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let currentTest = 'gk';
+let questions = [];
+let order = [];
+let idx = 0;
+let score = 0;
+let wrong = 0;
+let answered = false;
+let timerInterval = null;
+let timerSec = 30;
+let results = [];
+let categoryTotals = {};
+let categoryCorrect = {};
+
+const PASS_TARGETS = { gk: 40, ab: 20, cv: 16 };
+const TEST_SIZES = { gk: 50, ab: 25, cv: 20 };
+const TEST_NAMES = { gk: 'General Knowledge', ab: 'Air Brakes', cv: 'Combination Vehicles' };
+const TEST_COLORS = { gk: '#3b82f6', ab: '#f5a623', cv: '#22c55e' };
+const BADGE_CLASS = { gk: 'gk', ab: 'ab', cv: 'cv' };
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+function selectTest(t, el) {
+  currentTest = t;
+  document.querySelectorAll('.test-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  initTest();
+}
+
+function initTest() {
+  clearInterval(timerInterval);
+  const pool = BANKS[currentTest];
+  const target = TEST_SIZES[currentTest];
+  // Shuffle pool and take up to target count
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  questions = shuffled.slice(0, Math.min(target, shuffled.length));
+  order = questions.map((_, i) => i);
+  idx = 0; score = 0; wrong = 0; answered = false; results = [];
+  categoryTotals = {}; categoryCorrect = {};
+
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('q-wrap').style.display = 'block';
+
+  const col = TEST_COLORS[currentTest];
+  document.getElementById('pfill').style.background = col;
+
+  updateStats();
+  buildDots();
+  renderQuestion();
+
+  const progLabel = document.getElementById('prog-label');
+  progLabel.textContent = TEST_NAMES[currentTest];
+}
+
+// ═══════════════════════════════════════════════════════════
+// DOTS
+// ═══════════════════════════════════════════════════════════
+function buildDots() {
+  const el = document.getElementById('dots');
+  el.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' cur' : '');
+    d.id = 'dot-' + i;
+    el.appendChild(d);
+  });
+}
+
+function updateDot(i, hit) {
+  const d = document.getElementById('dot-' + i);
+  if (d) { d.className = 'dot ' + (hit ? 'hit' : 'miss'); }
+  const n = document.getElementById('dot-' + (i + 1));
+  if (n) n.classList.add('cur');
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER QUESTION
+// ═══════════════════════════════════════════════════════════
+function renderQuestion() {
+  const q = questions[idx];
+  const badge = document.getElementById('q-badge');
+  badge.textContent = TEST_NAMES[currentTest];
+  badge.className = 'q-badge ' + BADGE_CLASS[currentTest];
+
+  document.getElementById('q-src').textContent = q.src;
+  document.getElementById('q-num').textContent = `Q ${idx + 1} / ${questions.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('r-flash').className = 'result-flash';
+
+  // Progress
+  const pct = Math.round(idx / questions.length * 100);
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('prog-count').textContent = `${idx} / ${questions.length}`;
+
+  // Options
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="ol">${String.fromCharCode(65 + i)}</span><span>${t}</span>`;
+    b.onclick = () => answerQ(i, q);
+    opts.appendChild(b);
+  });
+
+  document.getElementById('next-btn').classList.remove('show');
+  answered = false;
+  startTimer();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════════
+function startTimer() {
+  clearInterval(timerInterval);
+  timerSec = 30;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timerSec--;
+    updateTimerUI();
+    if (timerSec <= 0) { clearInterval(timerInterval); timeOut(); }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  document.getElementById('t-txt').textContent = timerSec;
+  const pct = timerSec / 30;
+  document.getElementById('t-arc').style.strokeDashoffset = 126 * (1 - pct);
+  document.getElementById('t-arc').style.stroke =
+    timerSec > 10 ? '#f5a623' : timerSec > 5 ? '#ef4444' : '#7f1d1d';
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  wrong++;
+  const q = questions[idx];
+  document.querySelectorAll('.opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+  });
+  const flash = document.getElementById('r-flash');
+  flash.textContent = "⏰ Time's up!";
+  flash.className = 'result-flash show-wrong';
+  showFeedback(q);
+  results.push({ q: q.q, correct: false, correctAns: q.opts[q.ans], src: q.src });
+  updateDot(idx, false);
+  trackCategory(q, false);
+  updateStats();
+  document.getElementById('next-btn').classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANSWER
+// ═══════════════════════════════════════════════════════════
+function answerQ(i, q) {
+  if (answered) return;
+  clearInterval(timerInterval);
+  answered = true;
+  const hit = i === q.ans;
+  document.querySelectorAll('.opt').forEach((b, bi) => {
+    b.disabled = true;
+    if (bi === q.ans) b.classList.add('correct');
+    else if (bi === i) b.classList.add('wrong');
+  });
+  const flash = document.getElementById('r-flash');
+  if (hit) {
+    flash.textContent = '✓ Correct!';
+    flash.className = 'result-flash show-correct';
+    score++;
+  } else {
+    flash.textContent = '✗ Wrong';
+    flash.className = 'result-flash show-wrong';
+    wrong++;
+  }
+  showFeedback(q);
+  results.push({ q: q.q, correct: hit, correctAns: q.opts[q.ans], src: q.src });
+  updateDot(idx, hit);
+  trackCategory(q, hit);
+  updateStats();
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showFeedback(q) {
+  const fb = document.getElementById('feedback');
+  document.getElementById('fb-text').textContent = q.exp;
+  fb.className = 'feedback show';
+}
+
+function trackCategory(q, hit) {
+  const cat = q.src.split(' ')[0];
+  if (!categoryTotals[cat]) { categoryTotals[cat] = 0; categoryCorrect[cat] = 0; }
+  categoryTotals[cat]++;
+  if (hit) categoryCorrect[cat]++;
+}
+
+// ═══════════════════════════════════════════════════════════
+// NEXT / RESULTS
+// ═══════════════════════════════════════════════════════════
+function nextQ() {
+  idx++;
+  document.getElementById('prog-count').textContent = `${idx} / ${questions.length}`;
+  document.getElementById('pfill').style.width = Math.round(idx / questions.length * 100) + '%';
+  if (idx >= questions.length) {
+    showResults();
+    return;
+  }
+  renderQuestion();
+}
+
+function updateStats() {
+  document.getElementById('st-correct').textContent = score;
+  document.getElementById('st-wrong').textContent = wrong;
+  const t = score + wrong;
+  document.getElementById('st-pct').textContent = t ? Math.round(score / t * 100) + '%' : '—';
+  document.getElementById('st-left').textContent = questions.length - idx;
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  document.getElementById('q-wrap').style.display = 'none';
+  document.getElementById('pfill').style.width = '100%';
+  const rs = document.getElementById('results');
+  rs.classList.add('show');
+
+  const total = questions.length;
+  const passTarget = PASS_TARGETS[currentTest];
+  const pct = Math.round(score / total * 100);
+  const passed = score >= passTarget;
+
+  document.getElementById('r-title').textContent = passed ? '✓ PASS' : '✗ FAIL';
+  document.getElementById('r-title').className = 'results-title ' + (passed ? 'pass' : 'fail');
+  document.getElementById('r-score').textContent = `${score}/${total} — ${pct}%`;
+  document.getElementById('r-sub').textContent = passed
+    ? `You passed the ${TEST_NAMES[currentTest]} test! Need ${passTarget}/${total} (80%) — you got ${score}.`
+    : `You need ${passTarget}/${total} (80%) to pass. You got ${score}. Keep drilling!`;
+
+  // Breakdown
+  const bd = document.getElementById('r-breakdown');
+  bd.innerHTML = '';
+  const passRow = document.createElement('div');
+  passRow.className = 'cat-row';
+  passRow.innerHTML = `<span class="cat-name">${TEST_NAMES[currentTest]} Total</span>
+    <span class="cat-score ${passed ? 'pass' : 'fail'}">${score}/${total} — ${pct}%</span>`;
+  bd.appendChild(passRow);
+
+  // Missed questions
+  const missed = results.filter(r => !r.correct);
+  if (missed.length > 0) {
+    const ml = document.getElementById('r-misses');
+    ml.style.display = 'block';
+    ml.innerHTML = `<h3>⚠ Review These ${missed.length} Question${missed.length > 1 ? 's' : ''}</h3>`;
+    missed.forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'miss-item';
+      d.innerHTML = `<strong>${m.src}</strong>${m.q}<br><span style="color:var(--green);">✓ ${m.correctAns}</span>`;
+      ml.appendChild(d);
+    });
+  } else {
+    document.getElementById('r-misses').style.display = 'none';
+  }
+}
+
+function restart() {
+  document.getElementById('r-misses').style.display = 'none';
+  initTest();
+}
+
+function switchTestAfterResult() {
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('q-wrap').style.display = 'block';
+}
+
+// Inspection toggle
+function toggleInsp() {
+  const body = document.getElementById('insp-body');
+  const arr = document.getElementById('insp-arr');
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  arr.textContent = open ? '▸' : '▾';
+}
+
+// ═══════════════════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════════════════
+initTest();
+</script>
+</body>
+</html>
