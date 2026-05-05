@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Get Roehl Ready Today</title>
+<title>Roehl Ready</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap');
 
@@ -468,7 +468,7 @@ body {
 <div class="header">
   <div class="header-top">
     <div class="brand">Get Your CDL<span>CLP Exam Prep — Manual Verified</span></div>
-    <div class="roehl-badge">Roehl Ready</div>
+    <a href="https://roehl.jobs" target="_blank" rel="noopener noreferrer" class="roehl-badge" style="text-decoration:none;">Roehl Ready</a>
   </div>
   <div class="test-nav">
     <button class="test-btn active" data-test="gk" onclick="selectTest('gk',this)">
@@ -1041,8 +1041,16 @@ function restart() {
 }
 
 function switchTestAfterResult() {
+  const tests = ['gk', 'ab', 'cv'];
+  const nextIdx = (tests.indexOf(currentTest) + 1) % tests.length;
+  const nextTest = tests[nextIdx];
+  currentTest = nextTest;
+  document.querySelectorAll('.test-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.test === nextTest);
+  });
   document.getElementById('results').classList.remove('show');
   document.getElementById('q-wrap').style.display = 'block';
+  initTest();
 }
 
 // Inspection toggle
